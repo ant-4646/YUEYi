@@ -1,0 +1,33 @@
+# 构建产物
+outputs/
+
+# HarmonyOS
+**/build/
+**/.preview/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+*.iml
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+# 后端依赖与本地配置
+backend/.deps/
+backend/.env.bak
+backend/data/
+__pycache__/
+*.pyc
+
+_backup_before_restore/

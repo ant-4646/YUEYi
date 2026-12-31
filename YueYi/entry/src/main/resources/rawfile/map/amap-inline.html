@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>粤遗 · 高德地图</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F7F1E5; }
+    #map { width: 100%; height: 100%; }
+    .amap-logo, .amap-copyright { opacity: .55; }
+    #hint {
+      position: absolute; left: 0; right: 0; top: 45%; text-align: center;
+      font: 14px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #7C7265; padding: 0 24px;
+    }
+  </style>
+  <script>
+    // 高德 JS API 2.0 安全密钥（如果控制台要求）
+    window._AMapSecurityConfig = { securityJsCode: '' };
+  </script>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="hint" style="display:none"></div>
+  <script>
+    var map = null;
+    var markers = [];
+    var focusMarker = null;
+    var pendingMarkers = null;
+    var amapKey = '';
+
+    function showHint(text) {
+      var hint = document.getElementById('hint');
+      hint.textContent = text;
+      hint.style.display = 'block';
+    }
+
+    function loadAmap(key, done) {
+      var script = document.createElement('script');
+      script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key) + '&plugin=AMap.Scale,AMap.ToolBar';
+      script.onload = done;
+      script.onerror = function () {
+        showHint('高德地图脚本加载失败，请检查网络或 Key 配置');
+      };
+      document.head.appendChild(script);
+    }
+
+    // ArkTS 在页面加载完成后调用，传入高德 Web 端 Key
+    window.initAmap = function (key) {
+      amapKey = key || '';
+      if (!amapKey) {
+        showHint('请先在高德开放平台申请 Web 端 Key，并填入 AMAP_JS_KEY');
+        return;
+      }
+      loadAmap(amapKey, function () {
+        if (typeof AMap === 'undefined') {
+          showHint('高德地图初始化失败');
+          return;
+        }
+        map = new AMap.Map('map', {
+          zoom: 11,
+          center: [113.264, 23.129],
+          viewMode: '2D',
+          resizeEnable: true,
+          mapStyle: 'amap://styles/normal'
+        });
+        map.addControl(new AMap.Scale());
+        map.on('complete', function () {
+          if (pendingMarkers) {
+            window.renderPlaces(pendingMarkers);
+            pendingMarkers = null;
+          }
+        });
+      });
+    };
+
+    window.renderPlaces = function (list) {
+      if (!map) { pendingMarkers = list || []; return; }
+      if (markers.length) { map.remove(markers); }
+      markers = [];
+      (list || []).forEach(function (place) {
+        if (!place.lat || !place.lng) { return; }
+        var marker = new AMap.CircleMarker({
+          center: [place.lng, place.lat],
+          radius: 9,
+          strokeColor: '#FFFDF8',
+          strokeWeight: 2,
+          fillColor: '#B5462F',
+          fillOpacity: 0.95,
+          zIndex: 10
+        });
+        marker.on('click', function () {
+          if (window.YueYiMap) { window.YueYiMap.select(place.key); }
+        });
+        marker.setMap(map);
+        markers.push(marker);
+      });
+    };
+
+    window.focusPlace = function (lat, lng, name, address) {
+      if (!map || !lat || !lng) { return; }
+      map.setZoomAndCenter(14, [lng, lat]);
+      window.clearPlaceFocus();
+      focusMarker = new AMap.CircleMarker({
+        center: [lng, lat],
+        radius: 11,
+        strokeColor: '#FFFDF8',
+        strokeWeight: 3,
+        fillColor: '#2F5D50',
+        fillOpacity: 1,
+        zIndex: 20
+      });
+      focusMarker.setMap(map);
+    };
+
+    window.clearPlaceFocus = function () {
+      if (focusMarker && map) { map.remove(focusMarker); }
+      focusMarker = null;
+    };
+  </script>
+</body>
+</html>

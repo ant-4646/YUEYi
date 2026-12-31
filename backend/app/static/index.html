@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>粤遗 · 后台管理</title>
+<style>
+  :root{
+    --paper:#FFFDF8; --cream:#F5EFE3; --line:#E4DACA; --ink:#26221D;
+    --muted:#7C7265; --red:#B5462F; --green:#2F5D50; --gold:#C79A52;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  button{font-family:inherit;cursor:pointer}
+  .app{display:flex;min-height:100vh}
+  .side{width:230px;background:#2B2823;color:#F7F1E5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{padding:24px 22px 18px;border-bottom:1px solid #403A31}
+  .brand h1{margin:0;font-size:22px;letter-spacing:2px}
+  .brand p{margin:6px 0 0;font-size:11px;color:#BEB3A1}
+  .nav{padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  .nav button{border:0;background:transparent;color:#D8CEBE;text-align:left;padding:11px 14px;border-radius:9px;font-size:13px}
+  .nav button.active{background:#B5462F;color:#fff}
+  .side-foot{margin-top:auto;padding:16px 18px;font-size:10px;color:#A99D8B;border-top:1px solid #403A31;line-height:1.7}
+  .main{flex:1;min-width:0;padding:24px 30px 40px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .top h2{margin:0;font-size:24px}
+  .top .sub{font-size:11px;color:var(--muted)}
+  .top .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:8px;font-size:12px}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.ghost{background:transparent}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat .n{font-size:30px;font-weight:700;color:var(--red);line-height:1.1}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:6px}
+  .stat .h{font-size:10px;color:#9A8F7F;margin-top:3px}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
+  .panel-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .panel-h h3{margin:0;font-size:15px}
+  .panel-h .tag{font-size:10px;color:var(--red);background:#F8E8E1;padding:3px 8px;border-radius:9px}
+  .panel-h .spacer{flex:1}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--muted);font-weight:500;font-size:11px;padding:10px 14px;background:#FAF6ED;border-bottom:1px solid var(--line)}
+  td{padding:12px 14px;border-bottom:1px solid #EEE6D8;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .status{display:inline-block;font-size:10px;padding:3px 8px;border-radius:9px;border:1px solid}
+  .pending{color:#8A5A1E;border-color:#D7B47B;background:#FBF3E4}
+  .approved{color:var(--green);border-color:#9BB7AA;background:#EDF4F0}
+  .rejected{color:#8B3A2B;border-color:#D6A99E;background:#FBEDEA}
+  .none{color:#777;border-color:#CCC;background:#F3F1EC}
+  .intro{max-width:420px;color:#4A443B;line-height:1.7}
+  .empty{padding:38px;text-align:center;color:var(--muted);font-size:12px}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .row-actions button{font-size:11px;padding:5px 9px}
+  .toolbar{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:#FCF9F2}
+  .toolbar input{flex:1;max-width:320px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;font-size:12px;outline:none}
+  .hidden{display:none!important}
+  .login{position:fixed;inset:0;background:rgba(30,26,22,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .login-card{width:360px;max-width:100%;background:var(--paper);border-radius:18px;padding:26px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .login-card h2{margin:0 0 6px;font-size:22px}
+  .login-card p{margin:0 0 18px;font-size:11px;color:var(--muted);line-height:1.7}
+  .login-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px;margin-bottom:10px;outline:none}
+  .login-card button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:13px}
+  .login-err{color:var(--red);font-size:11px;min-height:16px;margin:2px 0 8px}
+  .notice{font-size:11px;color:var(--muted);line-height:1.7;background:#FBF6EA;border:1px solid #E8DCC8;border-radius:10px;padding:10px 12px;margin-bottom:16px}
+  .content-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .content-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .content-card h3{margin:0;padding:12px 14px;font-size:13px;border-bottom:1px solid var(--line);background:#FAF6ED}
+  .content-card .list{max-height:300px;overflow:auto}
+  .content-item{padding:10px 14px;border-bottom:1px solid #EEE6D8;font-size:12px}
+  .content-item:last-child{border:0}
+  .content-item .m{font-size:10px;color:var(--muted);margin-top:3px}
+  @media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .app{display:block}.side{width:100%;height:auto;position:static}.nav{flex-direction:row;overflow:auto}
+    .side-foot{display:none}.main{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}
+    .top h2{font-size:20px}.intro{max-width:260px}
+  }
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <div class="login-card">
+    <h2>粤遗 · 后台管理</h2>
+    <p>请使用管理员账号登录。</p>
+    <input id="phone" type="text" placeholder="管理员手机号" value="13900000000" />
+    <input id="password" type="password" placeholder="管理员密码" />
+    <div id="loginErr" class="login-err"></div>
+    <button onclick="login()">进入后台</button>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand">
+      <h1>粤遗</h1>
+      <p>广东非遗数字地图 · 管理后台</p>
+    </div>
+    <nav class="nav">
+      <button data-view="dashboard" class="active" onclick="showView('dashboard')">数据概览</button>
+      <button data-view="creator" onclick="showView('creator')">创作者审核</button>
+      <button data-view="content" onclick="showView('content')">内容与商品</button>
+      <button data-view="users" onclick="showView('users')">用户与门票</button>
+      <button data-view="calls" onclick="showView('calls')">工坊回电</button>
+    </nav>
+    <div class="side-foot">
+      数据来自 FastAPI + PostgreSQL<br />
+      审核动作会立即写入数据库
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h2 id="pageTitle">数据概览</h2>
+        <div class="sub" id="pageSub">粤遗后台 · 演示环境</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost" onclick="logout()">退出</button>
+      <button class="btn primary" onclick="refreshAll()">刷新数据</button>
+    </div>
+
+    <section id="view-dashboard">
+      <div class="notice">
+        这是项目配套的管理后台：创作者提交申请后进入“待审核”，管理员在这里通过或驳回，客户端创作者中心随状态开放。
+      </div>
+      <div class="grid">
+        <div class="stat"><div class="n" id="s-heritage">0</div><div class="l">非遗项目</div><div class="h">Heritage</div></div>
+        <div class="stat"><div class="n" id="s-events">0</div><div class="l">活动</div><div class="h">Events</div></div>
+        <div class="stat"><div class="n" id="s-products">0</div><div class="l">商品</div><div class="h">Products</div></div>
+        <div class="stat"><div class="n" id="s-users">0</div><div class="l">用户</div><div class="h">Users</div></div>
+        <div class="stat"><div class="n" id="s-pending">0</div><div class="l">待审核创作者</div><div class="h">Pending creators</div></div>
+        <div class="stat"><div class="n" id="s-approved">0</div><div class="l">已开放创作者</div><div class="h">Approved creators</div></div>
+        <div class="stat"><div class="n" id="s-tickets">0</div><div class="l">已生成门票</div><div class="h">Tickets</div></div>
+        <div class="stat"><div class="n" id="s-courses">0</div><div class="l">课程</div><div class="h">Courses</div></div>
+        <div class="stat"><div class="n" id="s-workshops">0</div><div class="l">工坊</div><div class="h">Workshops</div></div>
+        <div class="stat"><div class="n" id="s-places">0</div><div class="l">地图地点</div><div class="h">Map places</div></div>
+        <div class="stat"><div class="n" id="s-comments">0</div><div class="l">评论</div><div class="h">Comments</div></div>
+        <div class="stat"><div class="n">ASR</div><div class="l">语音识别</div><div class="h">需配置服务商 Key</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h3>待审核申请</h3><span class="tag" id="pendingTag">0 条</span><div class="spacer"></div><button class="btn" onclick="showView('creator')">查看全部</button></div>
+        <div id="pendingPreview"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-h"><h3>工坊上报</h3><span class="tag" id="workshopTag">0 条</span></div>
+        <div id="workshopTable"></div>
+      </div>
+    </section>
+
+    <section id="view-calls" class="hidden">
+      <div class="notice">用户在地图页点「联系工坊」→ 填写回电号码 →「请求拨打」后，请求会出现在这里；工坊回电后点「标记已处理」。App 端不展示工坊主手机号，只显示脱敏号。</div>
+      <div class="panel">
+        <div class="panel-h"><h3>回电请求</h3><div class="spacer"></div><span class="tag" id="callCount">0 条</span></div>
+        <div id="callTable"></div>
+      </div>
+    </section>
+
+    <section id="view-creator" class="hidden">
+      <div class="notice">创作者中心由后台审核开放。通过后客户端“我的 → 创作者中心”从“未开放/审核中”变为“已开放”。</div>
+      <div class="panel">
+        <div class="panel-h"><h3>创作者申请</h3><div class="spacer"></div><span class="tag" id="creatorCount">0 条</span></div>
+        <div class="toolbar"><input id="creatorSearch" placeholder="搜索昵称 / 手机号 / 方向" oninput="renderCreators()" /></div>
+        <div id="creatorTable"></div>
+      </div>
+    </section>
+
+    <section id="view-content" class="hidden">
+      <div class="content-grid">
+        <div class="content-card"><h3>非遗项目</h3><div class="list" id="heritageList"></div></div>
+        <div class="content-card"><h3>活动</h3><div class="list" id="eventList"></div></div>
+        <div class="content-card"><h3>商品</h3><div class="list" id="productList"></div></div>
+        <div class="content-card"><h3>门票</h3><div class="list" id="ticketList"></div></div>
+      </div>
+    </section>
+
+    <section id="view-users" class="hidden">
+      <div class="panel">
+        <div class="panel-h"><h3>用户</h3><div class="spacer"></div><span class="tag" id="userCount">0 人</span></div>
+        <div id="userTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const API = "/api/v1";
+let adminToken = localStorage.getItem("yueyi_admin_token") || "";
+let state = { stats:null, creators:[], workshops:[], content:null, calls:[] };
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function headers(){return {"Content-Type":"application/json","Authorization":"Bearer "+adminToken};}
+async function api(path, options={}){
+  const res = await fetch(API+path, {...options, headers:{...headers(), ...(options.headers||{})}});
+  if(res.status===401){ showLogin("管理密钥不正确"); throw new Error("unauthorized"); }
+  if(!res.ok){ const t = await res.text(); throw new Error(t||("HTTP "+res.status)); }
+  return res.json();
+}
+function showLogin(msg=""){
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginErr").textContent = msg;
+}
+async function login(){
+  const phone = document.getElementById("phone").value.trim();
+  const password = document.getElementById("password").value;
+  if(!phone || !password){ document.getElementById("loginErr").textContent="请输入账号和密码"; return; }
+  try{
+    const res = await fetch(API+"/admin/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({phone,password})});
+    if(!res.ok){ document.getElementById("loginErr").textContent="管理员账号或密码错误"; return; }
+    const data = await res.json();
+    adminToken = data.token;
+    localStorage.setItem("yueyi_admin_token", adminToken);
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    refreshAll();
+  }catch(e){ document.getElementById("loginErr").textContent="后台未连接"; }
+}
+function logout(){ localStorage.removeItem("yueyi_admin_token"); adminToken=""; showLogin(); }
+function showView(view){
+  ["dashboard","creator","content","users","calls"].forEach(v=>{
+    document.getElementById("view-"+v).classList.toggle("hidden", v!==view);
+  });
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  const titles = {dashboard:["数据概览","粤遗后台 · 演示环境"], creator:["创作者审核","申请、通过、驳回"], content:["内容与商品","非遗 / 活动 / 商品 / 门票"], users:["用户与门票","账号与入场码"], calls:["工坊回电","用户请求回电记录"]};
+  document.getElementById("pageTitle").textContent = titles[view][0];
+  document.getElementById("pageSub").textContent = titles[view][1];
+}
+async function refreshAll(){
+  try{
+    state.stats = await api("/admin/stats");
+    state.creators = await api("/admin/creator-applications");
+    state.workshops = await api("/admin/workshop-submissions");
+    state.content = await api("/admin/content");
+    state.calls = await api("/admin/call-requests");
+    renderStats(); renderCreators(); renderWorkshops(); renderContent(); renderUsers(); renderCalls();
+  }catch(e){ if(e.message!=="unauthorized") alert("加载失败："+e.message); }
+}
+function renderStats(){
+  const s=state.stats||{};
+  const map={heritage:"s-heritage",events:"s-events",products:"s-products",users:"s-users",creatorPending:"s-pending",creatorApproved:"s-approved",tickets:"s-tickets",courses:"s-courses",workshops:"s-workshops",places:"s-places",comments:"s-comments"};
+  Object.keys(map).forEach(k=>document.getElementById(map[k]).textContent = s[k]??0);
+  document.getElementById("pendingTag").textContent = (s.creatorPending??0)+" 条";
+  document.getElementById("creatorCount").textContent = state.creators.length+" 条";
+  document.getElementById("workshopTag").textContent = (s.workshopPending??0)+" 条待审";
+  document.getElementById("userCount").textContent = (s.users??0)+" 人";
+}
+function statusPill(status){
+  const map={pending:["pending","待审核"],approved:["approved","已开放"],rejected:["rejected","已驳回"],none:["none","未申请"],done:["approved","已回电"]};
+  const [cls,label]=map[status]||map.none;
+  return `<span class="status ${cls}">${label}</span>`;
+}
+function creatorRows(list){
+  if(!list.length) return `<div class="empty">暂无创作者申请</div>`;
+  return `<table><thead><tr><th>创作者</th><th>创作方向</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead><tbody>`+
+    list.map(c=>`<tr>
+      <td><strong>${esc(c.nickname)}</strong><div class="m">${esc(c.phone)} · ID ${c.userId}</div></td>
+      <td><div class="intro">${esc(c.intro)}</div></td>
+      <td>${statusPill(c.status)}</td>
+      <td class="m">${esc((c.updatedAt||"").replace("T"," ").slice(0,16))}</td>
+      <td><div class="row-actions">
+        <button class="btn green" onclick="review(${c.id},'approve')">通过</button>
+        <button class="btn" onclick="review(${c.id},'reject')">驳回</button>
+      </div></td>
+    </tr>`).join("")+`</tbody></table>`;
+}
+function renderCreators(){
+  const q=(document.getElementById("creatorSearch").value||"").trim().toLowerCase();
+  const list=state.creators.filter(c=>!q || [c.nickname,c.phone,c.intro].join(" ").toLowerCase().includes(q));
+  document.getElementById("creatorTable").innerHTML = creatorRows(list);
+  const pending=state.creators.filter(c=>c.status==="pending").slice(0,5);
+  document.getElementById("pendingPreview").innerHTML = creatorRows(pending);
+}
+function workshopRows(list){
+  if(!list.length) return `<div class="empty">暂无工坊上报</div>`;
+  return `<table><thead><tr><th>工坊</th><th>地址</th><th>说明</th><th>上报人</th><th>状态</th><th>操作</th></tr></thead><tbody>`+
+    list.map(w=>`<tr>
+      <td><strong>${esc(w.name)}</strong><br><span class="muted">ID ${w.id}</span></td>
+      <td>${esc(w.address)}</td>
+      <td>${esc(w.intro)}<br><span class="muted">${[
+        w.details?.category, w.details?.submit_type, w.details?.event_start,
+        w.details?.event_end, w.details?.recurrence
+      ].filter(Boolean).map(esc).join(" · ")}</span></td>
+      <td>${esc(w.userName)}<br><span class="muted">${esc(w.userPhone)}</span></td>
+      <td>${statusPill(w.status)}</td>
+      <td>${w.status==="pending" ? `<button class="btn ok" onclick="reviewWorkshop(${w.id},'approve')">通过</button> <button class="btn" onclick="reviewWorkshop(${w.id},'reject')">驳回</button>` : "—"}</td>
+    </tr>`).join("")+`</tbody></table>`;
+}
+function renderWorkshops(){
+  document.getElementById("workshopTable").innerHTML = workshopRows(state.workshops);
+}
+function callRows(list){
+  if(!list.length) return `<div class="empty">暂无回电请求</div>`;
+  return `<table><thead><tr><th>工坊</th><th>用户回电号码</th><th>备注</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead><tbody>`+
+    list.map(c=>`<tr>
+      <td><strong>${esc(c.workshopName)}</strong><br><span class="muted">工坊 ID ${c.workshopId}</span></td>
+      <td>${esc(c.userPhone)}</td>
+      <td>${esc(c.note)||"—"}</td>
+      <td>${esc(c.createdAt?c.createdAt.replace("T"," ").slice(0,19):"")}</td>
+      <td>${statusPill(c.status)}</td>
+      <td>${c.status==="pending"?`<button class="btn ok" onclick="doneCall(${c.id})">标记已处理</button>`:"—"}</td>
+    </tr>`).join("")+`</tbody></table>`;
+}
+function renderCalls(){
+  const el=document.getElementById("callTable"); if(!el) return;
+  el.innerHTML = callRows(state.calls||[]);
+  const tag=document.getElementById("callCount"); if(tag) tag.textContent=(state.calls||[]).length+" 条";
+}
+async function doneCall(id){
+  try{ await api(`/admin/call-requests/${id}/done`, {method:"POST"}); await refreshAll(); }
+  catch(e){ alert("操作失败："+e.message); }
+}
+async function reviewWorkshop(id, action){
+  const options = {method:"POST"};
+  if(action==="approve"){
+    const coordinates = prompt("请输入工坊地图坐标（纬度,经度）");
+    if(coordinates===null) return;
+    const parts = coordinates.split(/[,，]/).map(value=>value.trim());
+    const [lat,lng] = parts.map(Number);
+    if(parts.length!==2 || parts.some(value=>!value) || !Number.isFinite(lat) ||
+      !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180 || (lat===0 && lng===0)){
+      alert("请输入有效的纬度和经度");
+      return;
+    }
+    options.body = JSON.stringify({lat,lng});
+  }else if(!confirm("确认驳回该工坊上报？")) return;
+  try{
+    await api(`/admin/workshop-submissions/${id}/${action}`, options);
+    await refreshAll();
+  }catch(e){ alert("操作失败："+e.message); }
+}
+async function review(id, action){
+  if(!confirm(action==="approve"?"确认通过该创作者申请？":"确认驳回该创作者申请？")) return;
+  try{
+    await api(`/admin/creator-applications/${id}/${action}`, {method:"POST"});
+    await refreshAll();
+  }catch(e){ alert("操作失败："+e.message); }
+}
+function renderContent(){
+  const c=state.content||{};
+  const list=(items,fn)=>items&&items.length?items.map(fn).join(""):`<div class="empty">暂无数据</div>`;
+  document.getElementById("heritageList").innerHTML = list(c.heritage, x=>`<div class="content-item">${esc(x.title)}<div class="m">${esc(x.region)} · ${esc(x.category)}</div></div>`);
+  document.getElementById("eventList").innerHTML = list(c.events, x=>`<div class="content-item">${esc(x.title)}<div class="m">${esc(x.startDate)} - ${esc(x.endDate)} · ${esc(x.address)}</div></div>`);
+  document.getElementById("productList").innerHTML = list(c.products, x=>`<div class="content-item">${esc(x.name)}<div class="m">${esc(x.category)} · ${esc(x.priceText)}</div></div>`);
+  document.getElementById("ticketList").innerHTML = list(c.tickets, x=>`<div class="content-item">${esc(x.eventTitle)}<div class="m">${esc(x.code)} · ${esc(x.status)}</div></div>`);
+}
+function renderUsers(){
+  const c=state.content||{};
+  const users=c.users||[];
+  document.getElementById("userTable").innerHTML = users.length ? `<table><thead><tr><th>ID</th><th>昵称</th><th>手机号</th></tr></thead><tbody>`+
+    users.map(u=>`<tr><td>${u.id}</td><td>${esc(u.nickname)}</td><td>${esc(u.phone)}</td></tr>`).join("")+`</tbody></table>` : `<div class="empty">暂无用户</div>`;
+}
+document.getElementById("password").addEventListener("keydown", e=>{ if(e.key==="Enter") login(); });
+const demoLogin = new URLSearchParams(location.search).get("demo");
+if(adminToken){
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("login").classList.add("hidden");
+  refreshAll();
+} else if(demoLogin === "1"){
+  login();
+}
+</script>
+</body>
+</html>

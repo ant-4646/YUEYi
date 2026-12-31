@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "粤遗，广东非遗数字地图"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "粤遗主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "粤遗"
+    },
+    {
+      "name": "permission_camera_reason",
+      "value": "用于拍摄非遗打卡照片"
+    },
+    {
+      "name": "permission_mic_reason",
+      "value": "用于语音搜索和小粤语音助手"
+    },
+    {
+      "name": "permission_location_reason",
+      "value": "用于定位附近非遗工坊和打卡地点"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>粤遗 · 真实地图</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #EFE7D8; }
+    #map { width: 100%; height: 100%; }
+    .leaflet-container { font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", sans-serif; }
+    .leaflet-popup-content { font-size: 13px; line-height: 1.6; }
+    .leaflet-popup-content b { color: #B5462F; }
+    .osm-note {
+      position: fixed; left: 12px; bottom: 12px; z-index: 999;
+      background: rgba(255, 253, 248, .92); color: #6B6257;
+      padding: 6px 10px; border-radius: 10px; font-size: 10px;
+      border: 1px solid #E0D6C5;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="osm-note">演示底图 © 高德地图</div>
+  <script src="vendor/leaflet.js"></script>
+  <script>
+    const map = L.map('map', {
+      zoomControl: true,
+      attributionControl: true
+    }).setView([23.13, 113.26], 8);
+
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+      maxZoom: 18, subdomains: '1234',
+      attribution: '&copy; 高德地图（演示底图）'
+    }).addTo(map);
+
+    const places = [
+      { name: '广彩瓷艺工坊', address: '广州市荔湾区恩宁路99号永庆坊', lat: 23.116, lng: 113.238 },
+      { name: '广绣传承工坊', address: '广州市荔湾区中山七路恩龙里34号', lat: 23.129, lng: 113.246 },
+      { name: '潮州木雕艺术馆', address: '潮州市湘桥区太平路牌坊街', lat: 23.660, lng: 116.620 },
+      { name: '佛山狮头扎作工坊', address: '佛山市禅城区祖庙路21号', lat: 23.028, lng: 113.120 },
+      { name: '广府庙会', address: '广州市越秀区北京路步行街', lat: 23.125, lng: 113.270 },
+      { name: '佛山秋色巡游', address: '佛山市禅城区祖庙路', lat: 23.028, lng: 113.120 },
+      { name: '潮州青龙庙会', address: '潮州市湘桥区青龙古庙', lat: 23.660, lng: 116.620 },
+      { name: '冬至非遗市集', address: '广州市荔湾区永庆坊', lat: 23.116, lng: 113.238 }
+    ];
+
+    places.forEach(function (p) {
+      L.circleMarker([p.lat, p.lng], {
+        radius: 8,
+        color: '#FFFDF8',
+        weight: 2,
+        fillColor: '#B5462F',
+        fillOpacity: 0.92
+      }).addTo(map).bindPopup('<b>' + p.name + '</b><br>' + p.address);
+    });
+
+    let focusMarker = null;
+    window.focusPlace = function (lat, lng, name, address) {
+      if (!lat || !lng) return;
+      map.setView([lat, lng], 14);
+      if (focusMarker) { map.removeLayer(focusMarker); }
+      focusMarker = L.circleMarker([lat, lng], {
+        radius: 11, color: '#FFFDF8', weight: 3,
+        fillColor: '#B5462F', fillOpacity: 1
+      }).addTo(map).bindPopup('<b>' + name + '</b><br>' + address).openPopup();
+    };
+
+    // 用户位置示例点
+    L.circleMarker([23.13, 113.26], {
+      radius: 6,
+      color: '#FFFDF8',
+      weight: 2,
+      fillColor: '#2F6F6A',
+      fillOpacity: 1
+    }).addTo(map).bindPopup('您在这里（示例位置）');
+  </script>
+</body>
+</html>
